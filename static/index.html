@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Gemini 4 Elemental Team · Neon → Hidrogen → Karbon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #1a2442;
+      --border: #27345a;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --neon: #a855f7;
+      --hydrogen: #38bdf8;
+      --carbon: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #162040 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.98); }
+
+    /* Pipeline Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .step .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step .role {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      display: inline-block;
+    }
+    .step.neon .tag { color: var(--neon); }
+    .step.hydrogen .tag { color: var(--hydrogen); }
+    .step.carbon .tag { color: var(--carbon); }
+    .step.active {
+      border-color: currentColor;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25);
+    }
+    .step.neon.active { border-color: var(--neon); }
+    .step.hydrogen.active { border-color: var(--hydrogen); }
+    .step.carbon.active { border-color: var(--carbon); }
+    .step.active .dot {
+      background: currentColor;
+      animation: pulse 1.1s infinite;
+    }
+    .step.done .dot { background: var(--carbon); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--hydrogen);
+    }
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .preset {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .preset:hover { color: var(--text); border-color: var(--hydrogen); }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .run-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--neon), var(--hydrogen));
+      color: #07101f;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .run-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .settings {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .settings.open { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .status-bar {
+      font-size: 0.84rem;
+      color: var(--hydrogen);
+      margin: 6px 0 12px;
+      min-height: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.ok { background: rgba(52, 211, 153, 0.16); color: var(--carbon); }
+    .badge.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .badge.err { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+    .badge.neon { background: rgba(168, 85, 247, 0.18); color: var(--neon); }
+    .badge.hydro { background: rgba(56, 189, 248, 0.18); color: var(--hydrogen); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+    pre {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin: 8px 0 0;
+      color: #dbeafe;
+    }
+    .subtask-item, .finding-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .copy-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stepper { gap: 6px; }
+      .step { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>⚡ Elemental Agent Team</h1>
+        <p>Gemini 4 Neon → Hidrogen → Karbon</p>
+      </div>
+      <button class="pill-btn" id="toggleSettingsBtn" type="button">⚙ Setelan</button>
+    </header>
+
+    <div class="stepper">
+      <div class="step neon" id="step-neon">
+        <div class="tag"><span class="dot"></span> 1. Neon</div>
+        <div class="role">Plan &amp; Architect</div>
+      </div>
+      <div class="step hydrogen" id="step-hydrogen">
+        <div class="tag"><span class="dot"></span> 2. Hidrogen</div>
+        <div class="role">Parallel Workers</div>
+      </div>
+      <div class="step carbon" id="step-carbon">
+        <div class="tag"><span class="dot"></span> 3. Karbon</div>
+        <div class="role">Deep Audit</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="taskInput">Tugas Software Engineering</label>
+      <textarea id="taskInput" placeholder="Contoh: Buat layanan rate-limiter token bucket Python + validator konfigurasi + unit test lengkap..."></textarea>
+
+      <div class="presets">
+        <button class="preset" type="button" data-preset="Buat layanan autentikasi JWT dengan refresh token, middleware validasi input, dan unit test Python.">JWT Auth + Tests</button>
+        <button class="preset" type="button" data-preset="Buat modul rate limiter token-bucket thread-safe + validator config + unit test edge cases.">Rate Limiter</button>
+        <button class="preset" type="button" data-preset="Buat parser webhook GitHub dengan verifikasi HMAC-SHA256, dispatcher event paralel, dan unit test.">Webhook Verifier</button>
+      </div>
+
+      <div class="actions">
+        <button class="run-btn" id="runBtn" type="button">▶ Jalankan Tim Agen</button>
+      </div>
+
+      <div class="settings" id="settingsDrawer">
+        <div style="margin-bottom: 10px;">
+          <label for="apiKeyInput">GEMINI_API_KEY (opsional — kosongkan untuk Mode Demo atau pakai env server)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="maxWorkers">Maks. Worker Hidrogen</label>
+            <input id="maxWorkers" type="number" min="1" max="6" value="3" />
+          </div>
+          <div>
+            <label for="maxRounds">Maks. Putaran Audit Karbon</label>
+            <input id="maxRounds" type="number" min="1" max="3" value="2" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span>Mode Demo (tanpa panggil API)</span>
+          <input id="demoMode" type="checkbox" checked />
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar" id="statusBar">Siap dijalankan. (Default: Mode Demo aktif jika belum ada API key)</div>
+
+    <div id="planCard" class="card hidden"></div>
+    <div id="workersContainer"></div>
+    <div id="reviewCard" class="card hidden"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const stepNeon = $("step-neon");
+    const stepHydro = $("step-hydrogen");
+    const stepCarbon = $("step-carbon");
+    const statusBar = $("statusBar");
+    const planCard = $("planCard");
+    const workersContainer = $("workersContainer");
+    const reviewCard = $("reviewCard");
+    const runBtn = $("runBtn");
+
+    $("toggleSettingsBtn").addEventListener("click", () => {
+      $("settingsDrawer").classList.toggle("open");
+    });
+
+    document.querySelectorAll(".preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("taskInput").value = btn.dataset.preset;
+      });
+    });
+
+    // Detect server env API key
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((info) => {
+        if (info.has_env_api_key) {
+          $("demoMode").checked = false;
+          statusBar.textContent = "Server GEMINI_API_KEY terdeteksi — siap jalan dengan Gemini 4 live.";
+        }
+      })
+      .catch(() => {});
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function setStepState(stage) {
+      [stepNeon, stepHydro, stepCarbon].forEach((el) => el.classList.remove("active"));
+      if (stage === "neon") stepNeon.classList.add("active");
+      if (stage === "hydrogen" || stage === "hydrogen_fix") {
+        stepNeon.classList.add("done");
+        stepHydro.classList.add("active");
+      }
+      if (stage === "carbon") {
+        stepNeon.classList.add("done");
+        stepHydro.classList.add("done");
+        stepCarbon.classList.add("active");
+      }
+      if (stage === "done") {
+        stepNeon.classList.add("done");
+        stepHydro.classList.add("done");
+        stepCarbon.classList.add("done");
+      }
+    }
+
+    function renderPlan(plan) {
+      planCard.classList.remove("hidden");
+      const subtasksHtml = (plan.subtasks || [])
+        .map(
+          (st) => `
+            <div class="subtask-item">
+              <strong>${escapeHtml(st.id)} · ${escapeHtml(st.title)}</strong>
+              <div style="color:var(--hydrogen);font-size:0.78rem;margin:2px 0;">${escapeHtml(st.file)}</div>
+              <div style="color:var(--muted);">${escapeHtml(st.instructions)}</div>
+            </div>`
+        )
+        .join("");
+
+      planCard.innerHTML = `
+        <div class="section-head">
+          <h2>🟣 Rencana Arsitektur · Neon</h2>
+          <span class="badge neon">${(plan.subtasks || []).length} Slice</span>
+        </div>
+        <p style="margin:4px 0 8px;font-size:0.88rem;">${escapeHtml(plan.summary)}</p>
+        <div style="font-size:0.8rem;color:var(--muted);"><strong>Kontrak:</strong> ${escapeHtml(plan.shared_contracts)}</div>
+        ${subtasksHtml}
+      `;
+    }
+
+    const artifactCards = new Map();
+
+    function upsertArtifactCard(item, isFix = false) {
+      const key = item.file || item.subtask_id || "file";
+      let card = artifactCards.get(key);
+      if (!card) {
+        card = document.createElement("div");
+        card.className = "card";
+        workersContainer.appendChild(card);
+        artifactCards.set(key, card);
+      }
+      const badge = isFix
+        ? `<span class="badge warn">Fixed · R${item.fixed_in_round || 1}</span>`
+        : `<span class="badge hydro">Hidrogen</span>`;
+      const copyId = "code-" + btoa(unescape(encodeURIComponent(key))).replace(/[^a-zA-Z0-9]/g, "");
+      card.innerHTML = `
+        <div class="section-head">
+          <h2>⚡ ${escapeHtml(item.file)}</h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${badge}
+            <button class="copy-btn" type="button" data-copy="${copyId}">Salin</button>
+          </div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);">${escapeHtml(item.summary)}</div>
+        <pre id="${copyId}">${escapeHtml(item.code)}</pre>
+      `;
+      card.querySelector(".copy-btn").addEventListener("click", async (e) => {
+        const text = $(copyId).textContent;
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = "Tersalin ✓";
+        setTimeout(() => (e.target.textContent = "Salin"), 1400);
+      });
+    }
+
+    function renderReview(round, verdict) {
+      reviewCard.classList.remove("hidden");
+      const ok = verdict.verdict === "APPROVED";
+      const findingsHtml = (verdict.findings || [])
+        .map(
+          (f) => `
+            <div class="finding-item">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong>${escapeHtml(f.id)} · ${escapeHtml(f.file)}</strong>
+                <span class="badge ${f.severity === "critical" || f.severity === "high" ? "err" : "warn"}">${escapeHtml(f.severity)}</span>
+              </div>
+              <div style="margin-top:4px;">${escapeHtml(f.description)}</div>
+              <div style="margin-top:4px;color:var(--carbon);font-size:0.8rem;">Saran: ${escapeHtml(f.suggested_fix)}</div>
+            </div>`
+        )
+        .join("");
+
+      reviewCard.innerHTML = `
+        <div class="section-head">
+          <h2>💎 Audit Mendalam · Karbon (Putaran ${round})</h2>
+          <span class="badge ${ok ? "ok" : "warn"}">${escapeHtml(verdict.verdict)}</span>
+        </div>
+        <p style="margin:4px 0;font-size:0.88rem;">${escapeHtml(verdict.summary)}</p>
+        ${findingsHtml || '<div style="font-size:0.82rem;color:var(--carbon);margin-top:6px;">Tidak ada temuan kritis. Kode siap dipakai.</div>'}
+      `;
+    }
+
+    runBtn.addEventListener("click", async () => {
+      const task = $("taskInput").value.trim();
+      if (!task) {
+        statusBar.textContent = "Masukkan deskripsi tugas coding terlebih dahulu.";
+        return;
+      }
+
+      // Reset UI
+      runBtn.disabled = true;
+      [stepNeon, stepHydro, stepCarbon].forEach((el) => el.classList.remove("active", "done"));
+      planCard.classList.add("hidden");
+      reviewCard.classList.add("hidden");
+      workersContainer.innerHTML = "";
+      artifactCards.clear();
+      statusBar.textContent = "Menghubungkan ke pipeline Neon → Hidrogen → Karbon...";
+
+      try {
+        const resp = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            task,
+            api_key: $("apiKeyInput").value.trim(),
+            max_workers: Number($("maxWorkers").value || 3),
+            max_rounds: Number($("maxRounds").value || 2),
+            demo_mode: $("demoMode").checked,
+          }),
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({ error: resp.statusText }));
+          throw new Error(err.error || "Gagal menjalankan pipeline");
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop();
+
+          for (const frame of frames) {
+            let eventName = "message";
+            let dataStr = "";
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const data = JSON.parse(dataStr);
+
+            if (eventName === "phase") {
+              setStepState(data.stage);
+              statusBar.textContent = data.label;
+            } else if (eventName === "neon_done") {
+              renderPlan(data.plan);
+            } else if (eventName === "worker_done") {
+              upsertArtifactCard(data, false);
+            } else if (eventName === "fix_done") {
+              upsertArtifactCard(data, true);
+            } else if (eventName === "carbon_review") {
+              renderReview(data.round, data.verdict);
+            } else if (eventName === "complete") {
+              setStepState("done");
+              statusBar.textContent = `Selesai · Status: ${data.status} (${data.rounds_used} putaran audit${data.demo_mode ? ", Mode Demo" : ""})`;
+            } else if (eventName === "error") {
+              throw new Error(data.message);
+            }
+          }
+        }
+      } catch (err) {
+        statusBar.textContent = "Error: " + err.message;
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
